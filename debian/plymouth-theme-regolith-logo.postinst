@@ -31,6 +31,16 @@ case "$1" in
 		--slave /usr/share/plymouth/themes/default.grub default.plymouth.grub \
 		/usr/share/plymouth/themes/ubuntu-regolith-logo/ubuntu-regolith-logo.grub
 
+	# Debian and Raspberry Pi OS: plymouth reads the theme from plymouthd.conf (or the distro's
+	# plymouthd.defaults) and ignores the default.plymouth alternative, which only Ubuntu's plymouth
+	# follows. Select the theme the supported way there, unless the administrator already set one.
+	if ! grep -qsE '^(ID|ID_LIKE)=.*ubuntu' /etc/os-release \
+	   && command -v plymouth-set-default-theme >/dev/null 2>&1 \
+	   && ! grep -qsE '^[[:blank:]]*Theme[[:blank:]]*=' /etc/plymouth/plymouthd.conf
+	then
+	    plymouth-set-default-theme ubuntu-regolith-logo || true
+	fi
+
 	if which update-initramfs >/dev/null 2>&1
 	then
 	    update-initramfs -u

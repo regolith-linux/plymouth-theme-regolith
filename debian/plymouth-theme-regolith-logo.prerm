@@ -3,6 +3,12 @@
 set -e
 
 if [ "x$1" = xremove ]; then
+	# undo the postinst's theme selection (Debian, Raspberry Pi OS) if it is still ours
+	if grep -qsE '^[[:blank:]]*Theme[[:blank:]]*=[[:blank:]]*ubuntu-regolith-logo' /etc/plymouth/plymouthd.conf \
+	   && command -v plymouth-set-default-theme >/dev/null 2>&1
+	then
+		plymouth-set-default-theme --reset || true
+	fi
 	update-alternatives \
 		--remove default.plymouth /usr/share/plymouth/themes/ubuntu-regolith-logo/ubuntu-regolith-logo.plymouth
 	update-alternatives \
